@@ -197,6 +197,8 @@ def _site(raw: dict[str, Any]) -> Site:
     name = raw["name"]
     if raw["status"] not in STATUSES:
         raise ScenarioError(f"{name}: status must be one of {', '.join(STATUSES)}")
+    if not isinstance(raw["clear"], bool):
+        raise ScenarioError(f"{name}: clear must be true or false")
     breaks = {k: _chance(raw["breaks"][k], f"{name}.breaks.{k}") for k in (SHORT, LONG, LOST)}
     if sum(breaks.values()) > 1:
         raise ScenarioError(f"{name}: the failure chances add up to more than 1")
@@ -236,10 +238,12 @@ def parse(raw: dict[str, Any]) -> Campaign:
     if not 1 <= campaign.budget <= campaign.nights:
         raise ScenarioError("budget must be between 1 and the number of nights")
     if sum(campaign.pair_points) != 100 or min(campaign.pair_points) < 0:
-        raise ScenarioError("pair_points must be positive and add up to 100")
+        raise ScenarioError("pair_points cannot be negative and must add up to 100")
     gain = campaign.gain
     if len(gain) != campaign.budget + 1 or gain[0] != 0 or list(gain) != sorted(gain):
         raise ScenarioError("gain needs budget + 1 entries, starting at 0 and never falling")
+    if not 0 < campaign.usable_at <= campaign.excellent_at <= 100:
+        raise ScenarioError("usable_at must be above 0 and no higher than excellent_at, up to 100")
     if campaign.empty_penalty < 0:
         raise ScenarioError("empty_penalty cannot be negative")
     return campaign

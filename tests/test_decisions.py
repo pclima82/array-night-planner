@@ -79,10 +79,11 @@ def reference(c, night, used, excellent, usable, status, clear):
             e, u = excellent, usable
             if observe:
                 works = [status[i] == "up" and clear[i] and new_status[i] == "up" for i in range(3)]
-                points = (45 * (works[0] and works[1]) + 35 * (works[0] and works[2])
-                          + 20 * (works[1] and works[2]))
-                e += points >= 90
-                u = u or points >= 45
+                alto_mesa, alto_ilha, mesa_ilha = c.pair_points
+                points = (alto_mesa * (works[0] and works[1]) + alto_ilha * (works[0] and works[2])
+                          + mesa_ilha * (works[1] and works[2]))
+                e += points >= c.excellent_at
+                u = u or points >= c.usable_at
             total += p * reference(c, night + 1, used + observe, e, u, new_status,
                                    [x[2] for x in combo])
         results.append(total)
@@ -100,7 +101,13 @@ def test_matches_independent_recursion(seed):
             clear=rng.random() < 0.7,
             stays_clear=f"{rng.randint(0, 10)}/10",
             clears_up=f"{rng.randint(0, 10)}/10",
+            breaks={k: f"{rng.randint(0, 3)}/10" for k in ("short", "long", "lost")},
         )
+    first = rng.randint(0, 100)
+    second = rng.randint(0, 100 - first)
+    data["pair_points"] = {
+        "Alto+Mesa": first, "Alto+Ilha": second, "Mesa+Ilha": 100 - first - second}
+    data["usable_at"], data["excellent_at"] = sorted(rng.sample(range(1, 101), 2))
     c = parse(data)
     s = c.start()
     expected = reference(c, 1, 0, 0, False, list(s.status), list(s.clear))
@@ -163,10 +170,12 @@ def test_a_site_that_breaks_during_the_night_gives_no_data():
     assert Solver(campaign).options(campaign.start())[OBSERVE] == (75, 80)
 
 
-def test_probabilities_always_add_up_to_one():
-    campaign = load(SCENARIOS / "storm.json")
+@pytest.mark.parametrize("path", ALL, ids=lambda p: p.stem)
+def test_probabilities_always_add_up_to_one(path):
+    """Every reachable state of a two-night version of each scenario."""
+    campaign = replace(load(path), nights=2)
     stack, seen = [campaign.start()], set()
-    while stack and len(seen) < 2000:
+    while stack:
         state = stack.pop()
         if state in seen:
             continue

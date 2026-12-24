@@ -1,3 +1,4 @@
+import json
 import os
 import signal
 import subprocess
@@ -41,15 +42,56 @@ def test_running_again_changes_nothing(solved, tmp_path):
     assert path.read_bytes() == before
 
 
-def test_refuses_a_log_from_another_run(solved, tmp_path):
+def test_refuses_another_run_and_edited_lines(solved, tmp_path):
     path = tmp_path / "log.jsonl"
     run(*solved, 3, path)
     before = path.read_bytes()
-    with pytest.raises(JournalError, match="line 1"):
+    with pytest.raises(JournalError, match="another scenario or seed"):
         run(*solved, 4, path)
-    path.write_bytes(before.replace(b'"wait"', b'"wAit"', 1))
-    with pytest.raises(JournalError):
-        run(*solved, 3, path)
+    lines = before.splitlines(keepends=True)
+    for damaged in (before.replace(b'"wait"', b'"observe"', 1), b"".join(lines[:2] + lines[3:])):
+        path.write_bytes(damaged)
+        with pytest.raises(JournalError, match="line"):
+            run(*solved, 3, path)
+        assert path.read_bytes() == damaged
+
+
+def test_continues_from_what_was_recorded_not_from_the_simulator(solved, tmp_path):
+    """The log says Mesa was destroyed on night 1, which this seed would not draw."""
+    campaign, solver = solved
+    path = tmp_path / "log.jsonl"
+    simulated = run(campaign, solver, 7, path)
+    start, decision, outcome = (dict(r) for r in simulated[:3])
+    real = json.loads(json.dumps(outcome))
+    real["result"]["status"]["Mesa"] = "lost"
+    assert real != outcome
+    path.write_bytes(b"".join(
+        json.dumps(r, sort_keys=True).encode() + b"\n" for r in (start, decision, real)))
+
+    asked = []
+
+    class Spy:
+        def options(self, state):
+            asked.append(state)
+            return solver.options(state)
+
+        def best(self, state):
+            return solver.best(state)
+
+    log = run(campaign, Spy(), 7, path)
+    assert [r["result"]["status"]["Mesa"] for r in log if r["kind"] == "outcome"][:2] == [
+        "lost", "lost"]
+    assert asked[0].night == 2 and asked[0].status[1] == "lost"
+
+
+def test_refuses_an_impossible_outcome(solved, tmp_path):
+    path = tmp_path / "log.jsonl"
+    start, decision, outcome = json.loads(json.dumps(run(*solved, 7, path)[:3]))
+    outcome["result"]["used"] = 2
+    path.write_bytes(b"".join(
+        json.dumps(r, sort_keys=True).encode() + b"\n" for r in (start, decision, outcome)))
+    with pytest.raises(JournalError, match="line 3: this cannot follow"):
+        run(*solved, 7, path)
 
 
 def test_the_decision_is_on_disk_before_the_outcome(solved, tmp_path, monkeypatch):
@@ -57,7 +99,7 @@ def test_the_decision_is_on_disk_before_the_outcome(solved, tmp_path, monkeypatc
     synced = []
     monkeypatch.setattr(os, "fsync", lambda fd: synced.append(path.read_bytes().count(b"\n")))
     log = run(*solved, 7, path)
-    assert synced == list(range(1, len(log) + 1))
+    assert synced == list(range(len(log) + 1))  # the first one is the folder
     kinds = [r["kind"] for r in log]
     assert kinds[:3] == ["start", "decision", "outcome"]
 

@@ -1,0 +1,68 @@
+{
+  "name": "one-observation-left",
+  "description": "Only one night can be used. The two smaller sites are ready and Alto may return.",
+  "nights": 5,
+  "budget": 1,
+  "sites": [
+    {
+      "name": "Alto",
+      "status": "long",
+      "clear": true,
+      "stays_clear": "0.8",
+      "clears_up": "0.4",
+      "breaks": {
+        "short": "0.05",
+        "long": "0.03",
+        "lost": "0.01"
+      },
+      "repaired": {
+        "short": "0.5",
+        "long": "0.35"
+      }
+    },
+    {
+      "name": "Mesa",
+      "status": "up",
+      "clear": true,
+      "stays_clear": "0.9",
+      "clears_up": "0.6",
+      "breaks": {
+        "short": "0.05",
+        "long": "0.03",
+        "lost": "0.01"
+      },
+      "repaired": {
+        "short": "0.6",
+        "long": "0.15"
+      }
+    },
+    {
+      "name": "Ilha",
+      "status": "up",
+      "clear": true,
+      "stays_clear": "0.9",
+      "clears_up": "0.6",
+      "breaks": {
+        "short": "0.05",
+        "long": "0.03",
+        "lost": "0.01"
+      },
+      "repaired": {
+        "short": "0.6",
+        "long": "0.15"
+      }
+    }
+  ],
+  "pair_points": {
+    "Alto+Mesa": 35,
+    "Alto+Ilha": 35,
+    "Mesa+Ilha": 30
+  },
+  "gain": [
+    "0",
+    "1"
+  ],
+  "excellent_at": 100,
+  "usable_at": 30,
+  "empty_penalty": 10
+}

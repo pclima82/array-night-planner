@@ -1,0 +1,69 @@
+{
+  "name": "fragile-best-site",
+  "description": "Alto breaks often and carries most of the value. Ilha adds little and is rarely clear.",
+  "nights": 5,
+  "budget": 2,
+  "sites": [
+    {
+      "name": "Alto",
+      "status": "up",
+      "clear": true,
+      "stays_clear": "0.8",
+      "clears_up": "0.4",
+      "breaks": {
+        "short": "0.12",
+        "long": "0.06",
+        "lost": "0.02"
+      },
+      "repaired": {
+        "short": "0.4",
+        "long": "0.1"
+      }
+    },
+    {
+      "name": "Mesa",
+      "status": "up",
+      "clear": true,
+      "stays_clear": "0.7",
+      "clears_up": "0.5",
+      "breaks": {
+        "short": "0.05",
+        "long": "0.03",
+        "lost": "0.01"
+      },
+      "repaired": {
+        "short": "0.6",
+        "long": "0.15"
+      }
+    },
+    {
+      "name": "Ilha",
+      "status": "up",
+      "clear": false,
+      "stays_clear": "0.6",
+      "clears_up": "0.3",
+      "breaks": {
+        "short": "0.05",
+        "long": "0.03",
+        "lost": "0.01"
+      },
+      "repaired": {
+        "short": "0.6",
+        "long": "0.15"
+      }
+    }
+  ],
+  "pair_points": {
+    "Alto+Mesa": 70,
+    "Alto+Ilha": 20,
+    "Mesa+Ilha": 10
+  },
+  "gain": [
+    "0",
+    "0.75",
+    "1"
+  ],
+  "excellent_at": 70,
+  "usable_at": 20,
+  "empty_penalty": 10
+}

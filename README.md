@@ -20,7 +20,8 @@ python -m nightplan report scenarios/*.json --out out/report.html
 ```
 
 `run` writes each decision to disk before its outcome is known. If it is killed, the same command
-continues from the log and reaches the same result.
+continues from the last recorded state. What the log says happened always wins over the simulator,
+and an edited or missing line stops the run.
 
 ## How a decision is made
 
@@ -50,12 +51,13 @@ In `smallest-site-slow-repair`, one site needs a slow repair and tonight can onl
 | 10 | observe | 15.2% | 12.5% |
 
 With no penalty, "observe only when the night looks excellent" matches the solver's excellence score
-in all five scenarios. The decision becomes hard once ending empty has a cost.
+in all scenarios. The decision becomes hard once ending empty has a cost.
 
 ## Limits
 
 - The scenarios and all their numbers are invented.
 - Weather is independent between sites, and tonight's sky is the only forecast.
+- Observing does not wear a site out: it breaks as often on a night of waiting.
 - A site that breaks during a night contributes nothing to it. There is no replanning within a night.
 - Exact solving will not scale to a real array. It takes a few seconds with three sites.
 
